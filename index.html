@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Ski Trip — Killington & Stratton</title>
+<style>
+  :root {
+    --navy: #1a2744;
+    --gold: #c8a800;
+    --green: #1a6b3a;
+    --red: #cc2200;
+    --gray: #556b82;
+    --light: #f5f6f8;
+    --white: #ffffff;
+    --border: #dde2ea;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--light); color: var(--navy); font-size: 15px; line-height: 1.5; }
+  
+  header { background: var(--navy); color: white; padding: 16px; text-align: center; position: sticky; top: 0; z-index: 100; }
+  header h1 { font-size: 17px; font-weight: 700; letter-spacing: 0.3px; }
+  header p { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+  
+  nav { display: flex; background: var(--navy); border-top: 1px solid rgba(255,255,255,0.1); }
+  nav a { flex: 1; text-align: center; padding: 10px 4px; color: rgba(255,255,255,0.6); font-size: 12px; font-weight: 600; text-decoration: none; text-transform: uppercase; letter-spacing: 0.5px; }
+  nav a.active, nav a:active { color: var(--gold); border-bottom: 2px solid var(--gold); }
+  
+  .section { display: none; padding: 16px; }
+  .section.active { display: block; }
+  
+  .card { background: white; border-radius: 10px; padding: 16px; margin-bottom: 14px; border: 1px solid var(--border); }
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--navy); }
+  .card-sub { font-size: 12px; color: var(--gray); margin-top: 2px; }
+  
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+  .badge-green { background: #e6f4eb; color: var(--green); }
+  .badge-gold { background: #fdf8e0; color: #8a7000; }
+  .badge-red { background: #fce8e5; color: var(--red); }
+  .badge-gray { background: #eef0f3; color: var(--gray); }
+  
+  .price { font-size: 22px; font-weight: 800; color: var(--navy); }
+  .price-sub { font-size: 12px; color: var(--gray); }
+  
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .row:last-child { border-bottom: none; }
+  .row-label { font-size: 13px; color: var(--gray); }
+  .row-value { font-size: 13px; font-weight: 600; color: var(--navy); text-align: right; }
+  
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .stat { background: var(--light); border-radius: 8px; padding: 10px; text-align: center; }
+  .stat-val { font-size: 18px; font-weight: 800; color: var(--navy); }
+  .stat-label { font-size: 11px; color: var(--gray); margin-top: 2px; }
+  
+  .btn { display: block; width: 100%; padding: 12px; border-radius: 8px; text-align: center; font-size: 14px; font-weight: 700; text-decoration: none; margin-top: 10px; }
+  .btn-navy { background: var(--navy); color: white; }
+  .btn-gold { background: var(--gold); color: white; }
+  .btn-outline { background: white; color: var(--navy); border: 2px solid var(--navy); }
+  
+  .section-label { font-size: 11px; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 0.8px; margin: 16px 0 8px; }
+  
+  .alert { background: #fff8e0; border: 1px solid #e6d000; border-radius: 8px; padding: 12px; margin-bottom: 14px; font-size: 13px; }
+  .alert-title { font-weight: 700; color: #7a6000; margin-bottom: 4px; }
+  
+  .bullet { padding-left: 16px; }
+  .bullet li { margin-bottom: 5px; font-size: 13px; color: #333; }
+  
+  .comp-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .comp-row:last-child { border-bottom: none; }
+  .comp-addr { font-size: 13px; font-weight: 600; }
+  .comp-detail { font-size: 11px; color: var(--gray); margin-top: 1px; }
+  .comp-price { font-size: 14px; font-weight: 800; text-align: right; }
+  .comp-sold { font-size: 11px; color: var(--gray); text-align: right; }
+
+  .tab-strip { display: flex; gap: 6px; margin-bottom: 14px; }
+  .tab { flex: 1; padding: 8px; text-align: center; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; border: 2px solid var(--border); color: var(--gray); background: white; }
+  .tab.active { background: var(--navy); color: white; border-color: var(--navy); }
+  
+  .subsection { display: none; }
+  .subsection.active { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏔 Ski Home Trip — March 2026</h1>
+  <p>Killington Mar 16–17  &bull;  Stratton Mar 18–19</p>
+</header>
+
+<nav>
+  <a href="#" class="active" onclick="showSection('stratton',this)">Stratton</a>
+  <a href="#" onclick="showSection('killington',this)">Killington</a>
+  <a href="#" onclick="showSection('numbers',this)">Numbers</a>
+  <a href="#" onclick="showSection('brief',this)">Brief</a>
+</nav>
+
+<!-- ════════════════════════════════════════════════════════
+     STRATTON
+════════════════════════════════════════════════════════ -->
+<div id="stratton" class="section active">
+
+  <div class="alert">
+    <div class="alert-title">⚠️ Before You Go</div>
+    Kim Wohler confirmed viewings Mar 18–19. Call Spruce Mortgage (802-863-8816) re: pre-approval. Book Airbnb tonight.
+  </div>
+
+  <div class="section-label">Primary Target</div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">5 Linscott Road</div>
+        <div class="card-sub">Winhall VT &bull; Forest Farms &bull; MLS# 5072170</div>
+      </div>
+      <span class="badge badge-green">★ BEST VALUE</span>
+    </div>
+    <div class="price">$650,000 <span style="font-size:14px;color:var(--gray)">ask</span></div>
+    <div class="price-sub">Offer anchor: $620K &bull; 57+ days on market</div>
+    <div style="margin-top:12px">
+      <div class="row"><span class="row-label">Beds / Baths</span><span class="row-value">3BR / 3BA</span></div>
+      <div class="row"><span class="row-label">Square Feet</span><span class="row-value">2,370 sqft</span></div>
+      <div class="row"><span class="row-label">Features</span><span class="row-value">Hot tub, generator, furnished</span></div>
+      <div class="row"><span class="row-label">All-in cost (offer $620K)</span><span class="row-value">~$90K</span></div>
+      <div class="row"><span class="row-label">VT transfer tax (3.62%)</span><span class="row-value">~$22.4K</span></div>
+      <div class="row"><span class="row-label">Down (10%)</span><span class="row-value">$62K</span></div>
+    </div>
+    <a href="https://www.redfin.com/VT/Winhall/5-Linscott-Rd-05340/home/48571540" class="btn btn-navy" target="_blank">View on Redfin</a>
+    <div style="margin-top:8px;font-size:12px;color:var(--gray)">57+ DOM at $650K in North Brookwood corridor — ask Kim why it's sitting. Any disclosure issues?</div>
+  </div>
+
+  <div class="section-label">Backup Target</div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">13 Betty Johnson Lane</div>
+        <div class="card-sub">Winhall VT &bull; North Brookwood &bull; MLS# 5074830</div>
+      </div>
+      <span class="badge badge-gold">BACKUP</span>
+    </div>
+    <div class="price">$849,000 <span style="font-size:14px;color:var(--gray)">ask</span></div>
+    <div class="price-sub">Offer anchor: $785K &bull; <em>Raised from $795K — ask why</em></div>
+    <div style="margin-top:12px">
+      <div class="row"><span class="row-label">Beds / Baths</span><span class="row-value">4BR / 3BA</span></div>
+      <div class="row"><span class="row-label">Square Feet</span><span class="row-value">2,797 sqft</span></div>
+      <div class="row"><span class="row-label">Features</span><span class="row-value">Hot tub, 2 fireplaces</span></div>
+      <div class="row"><span class="row-label">All-in cost (offer $785K)</span><span class="row-value">~$113K</span></div>
+      <div class="row"><span class="row-label">Key on-site check</span><span class="row-value">Confirm ski-in/ski-out</span></div>
+    </div>
+    <a href="https://www.redfin.com/VT/Winhall/13-Betty-Johnson-Ln-05340/home/180932041" class="btn btn-navy" target="_blank">View on Redfin</a>
+    <div style="margin-top:8px;font-size:12px;color:var(--gray)">If confirmed ski-in/ski-out → offer more aggressively. If not → anchor hard at $785K.</div>
+  </div>
+
+  <div class="section-label">Also Visiting</div>
+
+  <div class="card">
+    <div class="comp-row">
+      <div>
+        <div class="comp-addr">25 Benson Fuller Road</div>
+        <div class="comp-detail">4BR/4BA &bull; 4,104 sqft &bull; MLS# 5047853</div>
+      </div>
+      <div>
+        <div class="comp-price">$860K</div>
+        <div class="comp-sold">180+ DOM</div>
+      </div>
+    </div>
+    <div style="margin-top:6px;font-size:12px;color:var(--gray)">180+ days is significant — ask Kim what's wrong with it (structural, title, overpriced?).</div>
+    <a href="https://www.redfin.com/VT/Winhall/25-Benson-Fuller-Rd-05340/home/48571553" class="btn btn-outline" style="margin-top:8px" target="_blank">Redfin</a>
+  </div>
+
+  <div class="section-label">Stratton Recent Comps</div>
+
+  <div class="card">
+    <div class="comp-row">
+      <div><div class="comp-addr">Forest Farms SFH (3BR)</div><div class="comp-detail">Winhall, sold 2025</div></div>
+      <div><div class="comp-price">$610K</div><div class="comp-sold">$258/sqft</div></div>
+    </div>
+    <div class="comp-row">
+      <div><div class="comp-addr">North Brookwood SFH (4BR)</div><div class="comp-detail">Winhall, sold 2025</div></div>
+      <div><div class="comp-price">$795K</div><div class="comp-sold">$284/sqft</div></div>
+    </div>
+    <div class="comp-row">
+      <div><div class="comp-addr">Stratton area SFH (3BR)</div><div class="comp-detail">Bondville, sold 2025</div></div>
+      <div><div class="comp-price">$625K</div><div class="comp-sold">$271/sqft</div></div>
+    </div>
+    <div class="comp-row">
+      <div><div class="comp-addr">Winhall SFH market median</div><div class="comp-detail">All SFH, 2024–2025</div></div>
+      <div><div class="comp-price">$1.2M</div><div class="comp-sold">+31.7% YoY</div></div>
+    </div>
+    <a href="https://www.redfin.com/city/18768/VT/Winhall/filter/property-type=house,include=sold-3yr" class="btn btn-outline" style="margin-top:10px" target="_blank">All Winhall SFH Solds on Redfin</a>
+  </div>
+
+  <div class="section-label">Agent</div>
+  <div class="card">
+    <div class="row"><span class="row-label">Kim Wohler</span><span class="row-value">Wohler Realty</span></div>
+    <div class="row"><span class="row-label">Phone</span><span class="row-value"><a href="tel:8022973333">802-297-3333</a></span></div>
+    <div class="row"><span class="row-label">Viewings</span><span class="row-value">March 18–19 ✓ confirmed</span></div>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     KILLINGTON
+════════════════════════════════════════════════════════ -->
+<div id="killington" class="section">
+
+  <div class="card" style="background:#eef2f8;border-color:#c5cfe0">
+    <div class="card-title" style="color:var(--gray)">Killington: Comparison Market</div>
+    <div style="font-size:13px;color:var(--gray);margin-top:6px">No viewings scheduled. Using this trip to gut-check the market vs. Stratton. Kyle Kershner not yet called — worth a call on Mar 16.</div>
+  </div>
+
+  <div class="section-label">Killington vs. Stratton</div>
+  <div class="card">
+    <div class="row"><span class="row-label">Drive from DC/NoVA</span><span class="row-value">+45–60 min longer than Stratton</span></div>
+    <div class="row"><span class="row-label">Mountain size</span><span class="row-value">Largest in East (4,241 ft summit)</span></div>
+    <div class="row"><span class="row-label">Town character</span><span class="row-value">Resort strip vs. Manchester town life</span></div>
+    <div class="row"><span class="row-label">In-budget SFH ($850K)</span><span class="row-value">Available, more selection</span></div>
+    <div class="row"><span class="row-label">Median SFH</span><span class="row-value">~$650–800K (vs. $1.2M Stratton)</span></div>
+    <div class="row"><span class="row-label">Verdict</span><span class="row-value"><span class="badge badge-gray">Secondary</span></span></div>
+  </div>
+
+  <div class="section-label">Active SFH in Budget Range</div>
+  <div class="card">
+    <div class="comp-row">
+      <div><div class="comp-addr">East Mountain Rd area</div><div class="comp-detail">3BR/2BA &bull; ski-adjacent</div></div>
+      <div><div class="comp-price">$750–850K</div><div class="comp-sold">~1,600–2,000 sqft</div></div>
+    </div>
+    <div class="comp-row">
+      <div><div class="comp-addr">Basin / Mendon Rd homes</div><div class="comp-detail">3–4BR &bull; older stock</div></div>
+      <div><div class="comp-price">$650–800K</div><div class="comp-sold">~1,400–2,000 sqft</div></div>
+    </div>
+    <div class="comp-row">
+      <div><div class="comp-addr">65 Roaring Brook Rd area</div><div class="comp-detail">5BR contemporary</div></div>
+      <div><div class="comp-price">~$800K+</div><div class="comp-sold">~2,500+ sqft</div></div>
+    </div>
+    <a href="https://www.redfin.com/city/9273/VT/Killington/filter/property-type=house,max-price=900000" class="btn btn-navy" target="_blank">Active Killington SFH on Redfin</a>
+  </div>
+
+  <div class="section-label">Killington Recent Comps</div>
+  <div class="card">
+    <div class="comp-row">
+      <div><div class="comp-addr">Killington SFH (3BR)</div><div class="comp-detail">Killington/Mendon, sold 2025</div></div>
+      <div><div class="comp-price">~$700K</div><div class="comp-sold">Median sold</div></div>
+    </div>
+    <div class="comp-row">
+      <div><div class="comp-addr">Killington SFH (4BR)</div><div class="comp-detail">East Mountain area, 2025</div></div>
+      <div><div class="comp-price">~$820K</div><div class="comp-sold">~$330/sqft</div></div>
+    </div>
+    <div class="comp-row">
+      <div><div class="comp-addr">Killington all types median</div><div class="comp-detail">Active list (Movoto Feb 2026)</div></div>
+      <div><div class="comp-price">~$440K</div><div class="comp-sold">Condos drag median down</div></div>
+    </div>
+    <a href="https://www.redfin.com/city/9273/VT/Killington/filter/property-type=house,include=sold-3yr" class="btn btn-outline" style="margin-top:10px" target="_blank">All Killington SFH Solds on Redfin</a>
+  </div>
+
+  <div class="section-label">Agent</div>
+  <div class="card">
+    <div class="row"><span class="row-label">Kyle Kershner</span><span class="row-value">Killington Pico Realty</span></div>
+    <div class="row"><span class="row-label">Phone</span><span class="row-value"><a href="tel:8024223600">802-422-3600</a></span></div>
+    <div class="row"><span class="row-label">Email</span><span class="row-value">kyle@killingtonpicorealty.com</span></div>
+    <div class="row"><span class="row-label">Status</span><span class="row-value"><span class="badge badge-red">NOT YET CALLED</span></span></div>
+    <a href="tel:8024223600" class="btn btn-gold" style="margin-top:10px">Call Kyle Now</a>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     NUMBERS
+════════════════════════════════════════════════════════ -->
+<div id="numbers" class="section">
+
+  <div class="section-label">STR Revenue Estimates (3–4BR VT)</div>
+  <div class="card">
+    <div class="tab-strip">
+      <div class="tab active" onclick="showTab('stratton-str',this)">Stratton</div>
+      <div class="tab" onclick="showTab('killington-str',this)">Killington</div>
+    </div>
+
+    <div id="stratton-str" class="subsection active">
+      <div class="stat-grid">
+        <div class="stat"><div class="stat-val">$60–80K</div><div class="stat-label">Gross Revenue/yr</div></div>
+        <div class="stat"><div class="stat-val">~47%</div><div class="stat-label">Occupancy</div></div>
+        <div class="stat"><div class="stat-val">~172</div><div class="stat-label">Nights/yr</div></div>
+        <div class="stat"><div class="stat-val">~$350</div><div class="stat-label">ADR peak</div></div>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:var(--gray)">Strong Dec–Mar peak. Modest shoulder season. 3% VT STR surcharge (Aug 2024) + state M&R tax. Winhall STR ordinance requires annual registration.</div>
+    </div>
+
+    <div id="killington-str" class="subsection">
+      <div class="stat-grid">
+        <div class="stat"><div class="stat-val">$58–70K</div><div class="stat-label">Gross Revenue/yr</div></div>
+        <div class="stat"><div class="stat-val">~47%</div><div class="stat-label">Occupancy</div></div>
+        <div class="stat"><div class="stat-val">172</div><div class="stat-label">Nights/yr</div></div>
+        <div class="stat"><div class="stat-val">$332</div><div class="stat-label">ADR (Airbtics)</div></div>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:var(--gray)">Airbtics: $58K median. Rabbu: $70K projected. Summer hiking/biking adds shoulder income. No STR caps reported.</div>
+    </div>
+  </div>
+
+  <div class="section-label">Deal Model — 5 Linscott (Base Case)</div>
+  <div class="card">
+    <div class="row"><span class="row-label">Purchase price</span><span class="row-value">$620,000</span></div>
+    <div class="row"><span class="row-label">Down (10%)</span><span class="row-value">$62,000</span></div>
+    <div class="row"><span class="row-label">Loan amount</span><span class="row-value">$558,000</span></div>
+    <div class="row"><span class="row-label">Rate (6.5%, 30yr)</span><span class="row-value">~$3,528/mo P&I</span></div>
+    <div class="row"><span class="row-label">Annual PITI (est.)</span><span class="row-value">~$52,000</span></div>
+    <div class="row"><span class="row-label">Gross STR revenue</span><span class="row-value">$60,000–$70,000</span></div>
+    <div class="row"><span class="row-label">Operating expenses (~35%)</span><span class="row-value">-$21,000–$24,500</span></div>
+    <div class="row"><span class="row-label">Net operating income</span><span class="row-value">$39,000–$45,500</span></div>
+    <div class="row" style="border-top:2px solid var(--navy);padding-top:8px"><span class="row-label" style="font-weight:700">Est. annual cash flow</span><span class="row-value" style="color:var(--green);font-weight:800">-$12K to -$6K</span></div>
+    <div style="margin-top:8px;font-size:12px;color:var(--gray)">Near breakeven before tax benefits. With cost seg, flips positive.</div>
+  </div>
+
+  <div class="section-label">Tax Upside (§469 STR Loophole)</div>
+  <div class="card">
+    <div style="font-size:13px;margin-bottom:10px">Avg guest stay ≤7 days + material participation = paper losses offset W-2 income. 28% effective rate used.</div>
+    <div class="row"><span class="row-label">No cost seg</span><span class="row-value" style="color:var(--green)">~$5K/yr savings</span></div>
+    <div class="row"><span class="row-label">Cost seg + 20% bonus dep.</span><span class="row-value" style="color:var(--green)">~$17.5K saved, ~breakeven CF</span></div>
+    <div class="row"><span class="row-label">Cost seg + 100% bonus dep. ★</span><span class="row-value" style="color:var(--green);font-weight:700">$41.6K Yr1 saved, +$25K CF</span></div>
+    <div style="margin-top:8px;font-size:12px;color:var(--gray)">★ Best case: Yr1 ROI ~81% on $62K down. VT transfer tax: 3.62% (non-primary/STR).</div>
+  </div>
+
+  <div class="section-label">Key Contacts</div>
+  <div class="card">
+    <div class="row"><span class="row-label">Spruce Mortgage</span><span class="row-value"><a href="tel:8028638816">802-863-8816</a> <span class="badge badge-red">CALL NOW</span></span></div>
+    <div class="row"><span class="row-label">Kim Wohler</span><span class="row-value"><a href="tel:8022973333">802-297-3333</a></span></div>
+    <div class="row"><span class="row-label">Kyle Kershner</span><span class="row-value"><a href="tel:8024223600">802-422-3600</a></span></div>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     BUYER'S BRIEF
+════════════════════════════════════════════════════════ -->
+<div id="brief" class="section">
+
+  <div class="card" style="background:var(--navy);color:white;border:none">
+    <div style="font-size:16px;font-weight:800;margin-bottom:8px">The Case in One Paragraph</div>
+    <div style="font-size:13px;line-height:1.6;color:rgba(255,255,255,0.88)">Buy a 3–4BR SFH near Stratton or Killington at $620–$785K. Put 10% down (~$62–79K). Generate $60–70K gross STR per year — near-breakeven cash flow before tax benefits. Use the §469 STR loophole with cost segregation to generate $17–42K in Year 1 tax savings that offset W-2 income. In the best case, positive cash flow <em>and</em> a tax windfall on a $62K down payment. Stratton is the first target: better drive from DC, Manchester lifestyle, 5 Linscott is underpriced at 57+ DOM. Season closes April 12. Move fast.</div>
+  </div>
+
+  <div class="section-label">What You're Looking For On-Site</div>
+  <div class="card">
+    <ul class="bullet">
+      <li><strong>5 Linscott:</strong> Why 57+ DOM? Any disclosure, structural, or zoning issue? Is it just priced wrong or is something wrong with the house?</li>
+      <li><strong>13 Betty Johnson:</strong> Confirm ski-in/ski-out access. If yes → more aggressive offer. If no → anchor hard at $785K and stay there.</li>
+      <li><strong>Both:</strong> Hot tub condition. Septic/well status. STR permit history. Neighbor density (full-time vs. seasonal).</li>
+      <li><strong>Killington:</strong> Gut-check the drive and the vibe. Is the extra hour worth it for what you get?</li>
+    </ul>
+  </div>
+
+  <div class="section-label">Questions for Kim Wohler (Stratton)</div>
+  <div class="card">
+    <ul class="bullet">
+      <li>"5 Linscott — 57+ days at $650K. What's keeping buyers away?"</li>
+      <li>"Betty Johnson was $795K, now $849K. What's the story? Seller fishing or motivated?"</li>
+      <li>"Which neighborhoods have the least STR friction — any HOAs or town permit issues I should know about?"</li>
+      <li>"Any motivated sellers with a hard deadline — divorce, estate, carrying two mortgages?"</li>
+      <li>"What's actually moving right now and what's sitting?"</li>
+    </ul>
+  </div>
+
+  <div class="section-label">Questions for Kyle Kershner (Killington)</div>
+  <div class="card">
+    <ul class="bullet">
+      <li>"Buyer's or seller's market right now? How does inventory compare to 12 months ago?"</li>
+      <li>"Realistic STR gross for a 3–4BR in the $700–900K range — $60K? $80K? More?"</li>
+      <li>"Anything genuinely underpriced right now? Motivated seller, estate sale, price drop?"</li>
+      <li>"Killington village vs. Manchester/Winhall for a family with young kids — how do you compare them?"</li>
+    </ul>
+  </div>
+
+  <div class="section-label">Decision Framework</div>
+  <div class="card">
+    <div class="row"><span class="row-label">If 5 Linscott checks out on-site</span><span class="row-value badge badge-green">Offer $610–620K</span></div>
+    <div class="row"><span class="row-label">If Betty Johnson is ski-in/ski-out</span><span class="row-value badge badge-gold">Offer $800–815K</span></div>
+    <div class="row"><span class="row-label">If Betty Johnson is NOT ski-in/ski-out</span><span class="row-value badge badge-gray">Anchor $785K, hold firm</span></div>
+    <div class="row"><span class="row-label">If Killington trips the wire</span><span class="row-value badge badge-gray">Call Kyle, see properties</span></div>
+    <div class="row"><span class="row-label">Season closes</span><span class="row-value badge badge-red">April 12 — move fast</span></div>
+  </div>
+
+  <div class="section-label">Pre-Trip Checklist</div>
+  <div class="card">
+    <ul class="bullet">
+      <li>⚠️ <strong>Call Spruce Mortgage</strong> (802-863-8816) — pre-approval overdue</li>
+      <li>⚠️ <strong>Book Airbnb</strong> for Mar 16–19 — needed tonight</li>
+      <li>Call Kyle Kershner (802-422-3600) before Mar 16</li>
+      <li>Confirm Kim Wohler schedule for Mar 18–19</li>
+    </ul>
+  </div>
+
+</div>
+
+<script>
+function showSection(id, link) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  link.classList.add('active');
+  return false;
+}
+
+function showTab(id, tab) {
+  const parent = tab.closest('.card');
+  parent.querySelectorAll('.subsection').forEach(s => s.classList.remove('active'));
+  parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  tab.classList.add('active');
+}
+</script>
+</body>
+</html>
